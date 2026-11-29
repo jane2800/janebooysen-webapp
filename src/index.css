@@ -12,8 +12,6 @@
   --accent: #eda4ba;      /* dusty rose: headings, labels, ticker */
   --on-accent: #33101f;
   --action: #dcaad6;      /* mauve: links and buttons only */
-  --badge: #9b1f4a;       /* raspberry: JB badge only */
-  --badge-text: #f8ecee;
   --field: #280c18;
   --panel-dark: #220a14;
 }
