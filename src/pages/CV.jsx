@@ -1,5 +1,6 @@
 import styles from "./CV.module.css";
 import cvData from "../data/cv";
+import Description from "../components/Description";
 
 function Timeline({ items }) {
     return (
@@ -9,7 +10,8 @@ function Timeline({ items }) {
                     <span className={styles.dot} aria-hidden="true" />
                     <p className="eyebrow">{item.date}</p>
                     <h3 className={styles.title}>{item.title}</h3>
-                    <p className={styles.body}>{item.body}</p>
+                    <Description text={item.body} className={styles.body} />
+                    {item.note && <p className={styles.note}>{item.note}</p>}
                 </li>
             ))}
         </ol>
@@ -26,6 +28,7 @@ function CV() {
         date: e.year,
         title: e.degree,
         body: e.institution,
+        note: e.modules && `Relevant modules: ${e.modules.join(" · ")}`,
     }));
 
     return (

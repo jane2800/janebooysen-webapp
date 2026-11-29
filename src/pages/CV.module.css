@@ -58,6 +58,13 @@
     max-width: 52ch;
 }
 
+.note {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 0.9em;
+    max-width: 52ch;
+}
+
 @media (max-width: 820px) {
     .grid {
         grid-template-columns: 1fr;

@@ -24,35 +24,49 @@ const cvData = {
     "Finding the meeting that could’ve been a Slack message",
   ],
 
-  // Newest first.
+  // Newest first. summary is either a paragraph (string) or bullet points (string[]).
   experience: [
     {
-      position: "Website Modernisation",
+      position: "Product & Engineering Intern",
       company: "Honest & Rare",
       year: "Oct 2026 – now",
-      summary:
-        "Taking the hackathon prototype further: mapping how customers, vendors and the team move through the platform, improving key journeys like browsing, checkout and vendor processes, exploring where AI could help, and rebuilding the platform on modern technologies with our own architecture.",
+      summary: [
+        "Leading the step from idea to concrete concept, and building it",
+        "Mapping how customers, vendors and the internal team move through the platform, to find where journeys break down",
+        "Improving key journeys: browsing, checkout and vendor processes",
+        "Exploring where AI could help customers and the team",
+        "Rebuilding the platform on modern technologies with our own architecture",
+      ],
     },
     {
-      position: "Hospitality & Brand Development",
+      position: "Service Staff & Brand Development",
       company: "Al Catzone",
       year: "May 2026 – now",
-      summary:
-        "Working front-of-house at an independent vegan pizzeria in Berlin while leading its brand identity and digital presence, from visual identity and tone of voice to the website.",
+      summary: [
+        "Leading the brand identity and digital presence: visual identity, tone of voice and the website",
+        "Working front-of-house in a fast-paced service, making quick calls on my own when there's no time to check with anyone",
+        "Seeing every day what customers ask for and where service gets stuck",
+        "Collecting feedback from the owner and turning it into revised designs",
+      ],
     },
     {
       position: "Teaching Volunteer",
       company: "ReDI School",
       year: "Oct 2025 – Jun 2026",
-      summary:
-        "Taught Python to kids aged 10–13 through hands-on activities, turned hard ideas into simple offline explanations, and led planning sessions for the volunteers.",
+      summary: [
+        "Led planning sessions for the volunteer team",
+        "Turned hard programming ideas into simple offline explanations for kids aged 10–13",
+        "Taught Python through hands-on activities",
+      ],
     },
     {
       position: "Volunteer Barista",
       company: "For Everyone",
       year: "Sep 2025 – May 2026",
-      summary:
-        "Drinks, shift juggling and workshop organising. Also: keeping the café running when the coffee machine gave up mid-rush.",
+      summary: [
+        "Coordinated shifts with other volunteers",
+        "Kept the café running when the coffee machine gave up mid-rush",
+      ],
     },
   ],
 
@@ -60,7 +74,13 @@ const cvData = {
     {
       degree: "BSc Software Engineering",
       institution: "University of Europe for Applied Sciences",
-      year: "2024 – 2027",
+      year: "2024 – 2027 (expected)",
+      modules: [
+        "Agile Development",
+        "GUI Design and Web Optimisation",
+        "Big Data & Analytics",
+        "Corporate Management",
+      ],
     },
     {
       degree: "International Baccalaureate Diploma",
