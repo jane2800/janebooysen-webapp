@@ -108,6 +108,13 @@ body{
 .floater img{width:100%; height:100%; object-fit:contain; display:block}
 .floater svg{width:60%; height:auto; display:block}
 /* the ticket zooms in partway through the song */
+/* the video plays over everything after the last drawing, then gives way to the tickets */
+.clip{position:fixed; inset:0; z-index:25; display:grid; place-items:center; pointer-events:none; padding:3vh 4vw;
+  transition:opacity .6s}
+.clip[hidden]{display:none}
+.clip.fade{opacity:0}
+.clip video{width:auto; max-width:min(90vw, 760px); max-height:100%; height:auto; display:block; border-radius:14px;
+  box-shadow:0 26px 50px rgba(30,10,4,.45); animation:zoomIn 1s cubic-bezier(.2,.9,.25,1.05) both; pointer-events:auto}
 .ticket{position:fixed; inset:0; z-index:30; display:grid; place-items:center; pointer-events:none; padding:4vw}
 .ticket[hidden]{display:none}
 .ticket .fan{display:grid; animation:zoomIn 1.4s cubic-bezier(.2,.9,.25,1.05) both}
@@ -182,6 +189,7 @@ body{
 <div class="floaters" id="floaters" aria-hidden="true"></div>
 <div class="sparkles" id="sparkles" aria-hidden="true"></div>
 <div class="motes" id="motes" aria-hidden="true"></div>
+<div class="clip" id="clip" hidden><video id="video" src="/christmas/video.mp4" playsinline preload="auto"></video></div>
 <div class="ticket" id="ticket" hidden><div class="fan">
   <img class="back" src="/christmas/art/ticket.webp" alt="">
   <img class="front" src="/christmas/art/ticket.webp" alt="Two concert tickets: Noah Kahan, Waldbühne Berlin, 2 July, 17:00">
@@ -413,26 +421,60 @@ function drift(){
   Without one, a music-box "We Wish You a Merry Christmas" (public domain) plays.
 */
 const SONG_SRC = '/christmas/song.mp3';
-const TICKET_AT = 20;   // seconds into the song when the ticket zooms in
-const ticket = $('#ticket');
-let ticketTimer = 0;
+let songAudio = null, songCtx = null, ticketTimer = 0;
+const ticket = $('#ticket'), clip = $('#clip'), video = $('#video');
 function showTicket(){ ticket.hidden = false; }
-let songAudio = null, songCtx = null;
+// The song's instrumental intro plays quietly behind the video: the song starts partway in,
+// so the video ends a few seconds before the singing, and the tickets come then.
+const SING_AT = 50;      // seconds into the song when the singing starts
+const GAP_AFTER_VIDEO = 5;   // seconds of music between the video ending and the singing (tickets come with the singing)
+const SONG_UNDER = .3;   // song volume while the video plays (1 = full)
+function fadeSongUp(){
+  const a = songAudio; if (!a) return;
+  const v0 = a.volume, t0 = performance.now();
+  const f = () => { if (songAudio !== a) return;
+    const k = Math.min(1, (performance.now() - t0) / 1500);
+    a.volume = v0 + (1 - v0) * k; if (k < 1) requestAnimationFrame(f); };
+  f();
+}
 function playSong(){
   stopSong();
-  const a = new Audio(SONG_SRC);
+  const len = isFinite(video.duration) && video.duration ? video.duration : 23.2;
+  const start = Math.max(0, SING_AT - GAP_AFTER_VIDEO - len);
+  const a = new Audio(SONG_SRC + '#t=' + start.toFixed(2));
   songAudio = a;
-  a.addEventListener('timeupdate', () => { if (a.currentTime >= TICKET_AT) showTicket(); });
-  a.play().catch(() => {
-    if (songAudio !== a) return;
-    songAudio = null; playMusicBox();
-    ticketTimer = setTimeout(showTicket, TICKET_AT * 1000);
-  });
+  a.addEventListener('loadedmetadata', () => { if (a.currentTime < start - .5) a.currentTime = start; }, { once: true });
+  a.play().catch(() => { if (songAudio === a) { songAudio = null; playMusicBox(); } });
+  playVideo();
+}
+function playVideo(){
+  clip.hidden = false; clip.classList.remove('fade');
+  // keep the video above the Merry Christmas lettering
+  clip.style.bottom = Math.max(0, innerHeight - hint.getBoundingClientRect().top + 8) + 'px';
+  video.muted = false;
+  video.currentTime = 0;
+  if (songAudio) songAudio.volume = SONG_UNDER;   // the song sits quietly behind the video
+  const finish = () => {
+    if (clip.hidden) return;
+    clip.classList.add('fade');
+    setTimeout(() => { clip.hidden = true; }, 600);
+    fadeSongUp();
+    // tickets arrive as the singing starts
+    const a = songAudio;
+    if (a) {
+      const check = () => { if (songAudio === a && a.currentTime >= SING_AT - .1) { a.removeEventListener('timeupdate', check); showTicket(); } };
+      a.addEventListener('timeupdate', check);
+      check();
+    } else ticketTimer = setTimeout(showTicket, GAP_AFTER_VIDEO * 1000);
+  };
+  video.onended = finish;
+  video.onerror = finish;
+  video.play().catch(finish);
 }
 function stopSong(){
   if (songAudio) { songAudio.pause(); songAudio = null; }
   if (songCtx) { songCtx.close(); songCtx = null; }
-  clearTimeout(ticketTimer);
+  video.pause(); clip.hidden = true; clearTimeout(ticketTimer);
   ticket.hidden = true;
 }
 function playMusicBox(){
