@@ -428,6 +428,7 @@ function showTicket(){ ticket.hidden = false; }
 // so the video ends a few seconds before the singing, and the tickets come then.
 const SING_AT = 50;      // seconds into the song when the singing starts
 const GAP_AFTER_VIDEO = 5;   // seconds of music between the video ending and the singing (tickets come with the singing)
+const VIDEO_FADE = 2;    // seconds the video's sound takes to fade out at the end
 const SONG_UNDER = .3;   // song volume while the video plays (1 = full)
 function fadeSongUp(){
   const a = songAudio; if (!a) return;
@@ -446,6 +447,20 @@ function playSong(){
   a.addEventListener('loadedmetadata', () => { if (a.currentTime < start - .5) a.currentTime = start; }, { once: true });
   a.play().catch(() => { if (songAudio === a) { songAudio = null; playMusicBox(); } });
   playVideo();
+}
+let vAudio = null;
+function videoGain(){
+  try {
+    if (!vAudio) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      const ctx = new AC(), src = ctx.createMediaElementSource(video), g = ctx.createGain();
+      src.connect(g); g.connect(ctx.destination);
+      vAudio = { ctx, g };
+    }
+    if (vAudio.ctx.state === 'suspended') vAudio.ctx.resume();
+    return vAudio.g;
+  } catch { return null; }
 }
 function playVideo(){
   clip.hidden = false; clip.classList.remove('fade');
@@ -469,7 +484,18 @@ function playVideo(){
   };
   video.onended = finish;
   video.onerror = finish;
-  video.play().catch(finish);
+  // fade the video's sound out over its last couple of seconds.
+  // The sound runs through Web Audio so the fade also works on iPhone, where video.volume is fixed.
+  const gain = videoGain();
+  const setVol = v => { if (gain) gain.gain.value = v; else video.volume = v; };
+  setVol(1);
+  const fadeOut = () => {
+    if (clip.hidden || video.ended) return;
+    const left = video.duration - video.currentTime;
+    if (isFinite(left)) setVol(Math.max(0, Math.min(1, left / VIDEO_FADE)));
+    requestAnimationFrame(fadeOut);
+  };
+  video.play().then(() => requestAnimationFrame(fadeOut), finish);
 }
 function stopSong(){
   if (songAudio) { songAudio.pause(); songAudio = null; }
